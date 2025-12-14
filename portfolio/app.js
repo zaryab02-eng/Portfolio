@@ -5,8 +5,6 @@ const playIcon = document.getElementById("playIcon");
 const pauseIcon = document.getElementById("pauseIcon");
 const musicWave = document.getElementById("musicWave");
 const waveBars = musicWave.querySelectorAll(".wave-bar");
-
-// 🎵 ADD YOUR AUDIO: Uncomment this line and add your song URL
 const audioPlayer = document.getElementById("audioPlayer");
 
 let isPlaying = false;
@@ -21,8 +19,6 @@ musicPlayer.addEventListener("click", () => {
       bar.classList.remove("paused");
       bar.classList.add("playing");
     });
-
-    // 🎵 Uncomment to play your audio
     audioPlayer.play();
   } else {
     playIcon.classList.remove("hidden");
@@ -31,8 +27,6 @@ musicPlayer.addEventListener("click", () => {
       bar.classList.add("paused");
       bar.classList.remove("playing");
     });
-
-    // 🎵 Uncomment to pause your audio
     audioPlayer.pause();
   }
 });
@@ -54,13 +48,9 @@ const body = document.body;
 const sunIcon = document.getElementById("sunIcon");
 const moonIcon = document.getElementById("moonIcon");
 
-// Check saved theme
-const savedTheme = localStorage.getItem("theme") || "dark";
-if (savedTheme === "light") {
-  body.classList.add("light-mode");
-  sunIcon.classList.add("hidden");
-  moonIcon.classList.remove("hidden");
-}
+// Check saved theme - DON'T USE localStorage in artifacts
+// Using in-memory storage instead
+let currentTheme = "dark";
 
 themeToggle.addEventListener("click", () => {
   body.classList.toggle("light-mode");
@@ -69,11 +59,11 @@ themeToggle.addEventListener("click", () => {
   if (isLight) {
     sunIcon.classList.add("hidden");
     moonIcon.classList.remove("hidden");
-    localStorage.setItem("theme", "light");
+    currentTheme = "light";
   } else {
     sunIcon.classList.remove("hidden");
     moonIcon.classList.add("hidden");
-    localStorage.setItem("theme", "dark");
+    currentTheme = "dark";
   }
 });
 
@@ -89,6 +79,70 @@ highlights.forEach((highlight) => {
 // POST MODAL FUNCTIONALITY
 // ============================================
 
-const postModal = document.getElementById("postModal");
+// Create modal dynamically
+const createModal = () => {
+  const modal = document.createElement("div");
+  modal.id = "postModal";
+  modal.className =
+    "fixed inset-0 bg-black bg-opacity-95 z-[100] hidden items-center justify-center";
+  modal.innerHTML = `
+    <button id="closeModal" class="absolute top-4 right-4 text-white text-3xl z-[101] w-10 h-10 flex items-center justify-center hover:bg-white hover:bg-opacity-10 rounded-full transition">
+      <i class="fas fa-times"></i>
+    </button>
+    <div class="relative w-full h-full flex items-center justify-center p-4">
+      <img id="modalImage" src="" alt="Post" class="max-w-full max-h-full object-contain" />
+    </div>
+  `;
+  document.body.appendChild(modal);
+  return modal;
+};
+
+const postModal = createModal();
 const closeModal = document.getElementById("closeModal");
-const posts = document.querySelectorAll(".post-item"); // ✅ ONLY ONE D
+const modalImage = document.getElementById("modalImage");
+const posts = document.querySelectorAll(".post-item");
+
+// Function to check if device is mobile/tablet
+const isMobileOrTablet = () => {
+  return window.innerWidth <= 1024; // 1024px is typical tablet breakpoint
+};
+
+// Open modal when post is clicked (only on mobile/tablet)
+posts.forEach((post) => {
+  post.addEventListener("click", (e) => {
+    // Only work on mobile/tablet
+    if (!isMobileOrTablet()) return;
+
+    const img = post.querySelector(".post-img");
+    if (img && img.src) {
+      modalImage.src = img.src;
+      postModal.classList.remove("hidden");
+      postModal.classList.add("flex");
+      // Prevent scrolling when modal is open
+      document.body.style.overflow = "hidden";
+    }
+  });
+});
+
+// Close modal
+const closeModalFunc = () => {
+  postModal.classList.add("hidden");
+  postModal.classList.remove("flex");
+  document.body.style.overflow = "auto";
+};
+
+closeModal.addEventListener("click", closeModalFunc);
+
+// Close modal when clicking outside image
+postModal.addEventListener("click", (e) => {
+  if (e.target === postModal) {
+    closeModalFunc();
+  }
+});
+
+// Close modal with Escape key
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !postModal.classList.contains("hidden")) {
+    closeModalFunc();
+  }
+});
