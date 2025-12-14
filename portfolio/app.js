@@ -7,7 +7,7 @@ const musicWave = document.getElementById("musicWave");
 const waveBars = musicWave.querySelectorAll(".wave-bar");
 
 // 🎵 ADD YOUR AUDIO: Uncomment this line and add your song URL
-// const audioPlayer = document.getElementById('audioPlayer');
+const audioPlayer = document.getElementById("audioPlayer");
 
 let isPlaying = false;
 
@@ -23,7 +23,7 @@ musicPlayer.addEventListener("click", () => {
     });
 
     // 🎵 Uncomment to play your audio
-    // audioPlayer.play();
+    audioPlayer.play();
   } else {
     playIcon.classList.remove("hidden");
     pauseIcon.classList.add("hidden");
@@ -33,7 +33,7 @@ musicPlayer.addEventListener("click", () => {
     });
 
     // 🎵 Uncomment to pause your audio
-    // audioPlayer.pause();
+    audioPlayer.pause();
   }
 });
 
