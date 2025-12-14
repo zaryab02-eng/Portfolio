@@ -85,10 +85,10 @@ highlights.forEach((highlight) => {
   });
 });
 
-// Interactive Posts
-const posts = document.querySelectorAll(".post-item");
-posts.forEach((post) => {
-  post.addEventListener("click", () => {
-    console.log("Post clicked!");
-  });
-});
+// ============================================
+// POST MODAL FUNCTIONALITY
+// ============================================
+
+const postModal = document.getElementById("postModal");
+const closeModal = document.getElementById("closeModal");
+const posts = document.querySelectorAll(".post-item"); // ✅ ONLY ONE D
