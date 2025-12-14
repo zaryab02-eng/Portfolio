@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>zaryab.x2 • Instagram</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        background: #000;
+        color: #fff;
+        transition: background-color 0.3s, color 0.3s;
+      }
+
+      /* Story Ring Gradient */
+      .story-ring {
+        background: linear-gradient(
+          45deg,
+          #f09433 0%,
+          #e6683c 25%,
+          #dc2743 50%,
+          #cc2366 75%,
+          #bc1888 100%
+        );
+        padding: 2.5px;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+
+      .story-ring:active {
+        transform: scale(0.95);
+      }
+
+      .story-inner {
+        background: #000;
+        padding: 3px;
+        border-radius: 50%;
+        transition: background-color 0.3s;
+      }
+
+      /* Profile Picture Ring */
+      .profile-ring {
+        background: linear-gradient(
+          45deg,
+          #f09433 0%,
+          #e6683c 25%,
+          #dc2743 50%,
+          #cc2366 75%,
+          #bc1888 100%
+        );
+        padding: 3px;
+        border-radius: 50%;
+      }
+
+      .profile-inner {
+        background: #000;
+        padding: 2px;
+        border-radius: 50%;
+        transition: background-color 0.3s;
+      }
+
+      /* Posts Grid */
+      .posts-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2px;
+      }
+
+      .post-item {
+        aspect-ratio: 1;
+        background: #1a1a1a;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+
+      .post-item:active {
+        opacity: 0.8;
+      }
+
+      .post-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      /* Post Hover Overlay */
+      .post-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+
+      .post-item:hover .post-overlay {
+        opacity: 1;
+      }
+
+      .pin-icon {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        color: white;
+        font-size: 16px;
+        filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.5));
+      }
+
+      /* Active Tab */
+      .tab-active {
+        border-bottom: 1px solid #fff;
+        transition: border-color 0.3s;
+      }
+
+      /* Bottom Nav */
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #000;
+        border-top: 1px solid #262626;
+        padding: 8px 0;
+        z-index: 50;
+        transition: background-color 0.3s, border-color 0.3s;
+      }
+
+      /* Hide Scrollbar */
+      .hide-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .hide-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+
+      /* Music Player */
+      .music-player {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 8px;
+        padding: 8px 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 8px;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+
+      .music-player:active {
+        transform: scale(0.98);
+      }
+
+      .music-wave {
+        display: flex;
+        gap: 2px;
+        align-items: center;
+      }
+
+      .wave-bar {
+        width: 2px;
+        background: white;
+        border-radius: 2px;
+        transition: height 0.1s;
+      }
+
+      .wave-bar.playing {
+        animation: wave 0.8s ease-in-out infinite;
+      }
+
+      .wave-bar:nth-child(1) {
+        height: 6px;
+        animation-delay: 0s;
+      }
+      .wave-bar:nth-child(2) {
+        height: 10px;
+        animation-delay: 0.1s;
+      }
+      .wave-bar:nth-child(3) {
+        height: 14px;
+        animation-delay: 0.2s;
+      }
+      .wave-bar:nth-child(4) {
+        height: 10px;
+        animation-delay: 0.3s;
+      }
+      .wave-bar:nth-child(5) {
+        height: 6px;
+        animation-delay: 0.4s;
+      }
+
+      @keyframes wave {
+        0%,
+        100% {
+          transform: scaleY(1);
+        }
+        50% {
+          transform: scaleY(1.5);
+        }
+      }
+
+      .wave-bar.paused {
+        animation: none !important;
+      }
+
+      /* Light Mode */
+      body.light-mode {
+        background: #fff;
+        color: #000;
+      }
+
+      body.light-mode .story-inner,
+      body.light-mode .profile-inner {
+        background: #fff;
+      }
+
+      body.light-mode .post-item {
+        background: #f0f0f0;
+      }
+
+      body.light-mode .bottom-nav {
+        background: #fff;
+        border-top: 1px solid #dbdbdb;
+      }
+
+      body.light-mode .tab-active {
+        border-bottom: 1px solid #000;
+      }
+
+      /* Interactive Buttons */
+      button {
+        transition: transform 0.1s, opacity 0.2s;
+        cursor: pointer;
+      }
+
+      button:active {
+        transform: scale(0.95);
+        opacity: 0.8;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top Header -->
+    <header class="sticky top-0 bg-black z-50 border-b border-zinc-800">
+      <div class="px-4 h-11 flex items-center justify-between">
+        <button class="w-6 h-6 flex items-center justify-center">
+          <i class="fas fa-plus text-xl"></i>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <i class="fas fa-lock text-xs"></i>
+          <span class="font-semibold text-base">zaryab.x2</span>
+          <i class="fas fa-chevron-down text-xs"></i>
+        </div>
+
+        <button class="w-6 h-6 flex items-center justify-center" id="menuBtn">
+          <i class="fas fa-bars text-xl"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="pb-16">
+      <!-- Profile Header -->
+      <div class="px-4 pt-4 pb-2">
+        <div class="flex items-start gap-4 mb-3">
+          <!-- Profile Picture -->
+          <div class="flex-shrink-0 relative">
+            <!-- 📸 EDIT: Replace 'dp.webp' with your profile photo -->
+            <div class="profile-ring w-20 h-20">
+              <div class="profile-inner w-full h-full">
+                <img
+                  src="dp.webp"
+                  alt="Profile"
+                  class="w-full h-full rounded-full object-cover"
+                />
+              </div>
+            </div>
+            <button
+              class="absolute bottom-0 right-0 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center border-2 border-black"
+            >
+              <i class="fas fa-plus text-xs text-white"></i>
+            </button>
+          </div>
+
+          <!-- Stats -->
+          <div class="flex-1 flex justify-around pt-2">
+            <button class="text-center">
+              <div class="font-semibold text-sm">2</div>
+              <div class="text-xs text-gray-400">posts</div>
+            </button>
+            <button class="text-center">
+              <div class="font-semibold text-sm">6</div>
+              <div class="text-xs text-gray-400">followers</div>
+            </button>
+            <button class="text-center">
+              <div class="font-semibold text-sm">7</div>
+              <div class="text-xs text-gray-400">following</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bio Section -->
+        <div class="mb-3">
+          <!-- 📝 EDIT: Add your name -->
+          <div class="font-semibold text-sm mb-1">Mohd Zaryab</div>
+
+          <!-- 📝 EDIT: Add your bio -->
+          <div class="text-sm leading-tight mb-1">
+            Frontend Developer <br />
+            Tailwindcss • JavaScript • React<br />
+            MySql • TypeScript
+          </div>
+
+          <!-- 🔗 EDIT: Add your website link -->
+          <a
+            href="https://trust-zaryab.vercel.app/"
+            class="text-sm text-blue-400 flex items-center gap-1 hover:underline"
+          >
+            <i class="fas fa-link text-xs"></i>
+            <span>trust-zaryab.vercel.app/</span>
+          </a>
+
+          <!-- 🎵 MUSIC PLAYER: Add your song URL below -->
+          <div class="music-player" id="musicPlayer">
+            <button id="playBtn" class="text-white flex-shrink-0">
+              <i class="fas fa-play text-sm" id="playIcon"></i>
+              <i class="fas fa-pause text-sm hidden" id="pauseIcon"></i>
+            </button>
+            <div class="flex-1 min-w-0">
+              <!-- 📝 EDIT: Add your song name -->
+              <div class="text-white text-xs font-semibold truncate">
+                Behka • Karthik
+              </div>
+            </div>
+            <div class="music-wave" id="musicWave">
+              <div class="wave-bar paused"></div>
+              <div class="wave-bar paused"></div>
+              <div class="wave-bar paused"></div>
+              <div class="wave-bar paused"></div>
+              <div class="wave-bar paused"></div>
+            </div>
+          </div>
+
+          <!-- 🎵 ADD YOUR SONG HERE: Uncomment and add your song URL -->
+          <!-- <audio id="audioPlayer" src="your-song.mp3"></audio> -->
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex gap-2 mb-4">
+          <button
+            class="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white text-sm font-semibold py-1.5 rounded-lg"
+          >
+            Edit profile
+          </button>
+          <button
+            class="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white text-sm font-semibold py-1.5 rounded-lg"
+          >
+            Share profile
+          </button>
+          <button
+            class="w-9 bg-zinc-800 hover:bg-zinc-700 rounded-lg flex items-center justify-center"
+          >
+            <i class="fas fa-user-plus text-sm"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Highlights -->
+      <div class="px-4 pb-4 overflow-x-auto hide-scrollbar">
+        <div class="flex gap-4">
+          <div class="flex flex-col items-center gap-1 flex-shrink-0">
+            <button
+              class="w-16 h-16 rounded-full border border-zinc-700 flex items-center justify-center hover:bg-zinc-900"
+            >
+              <i class="fas fa-plus text-2xl text-gray-400"></i>
+            </button>
+            <span class="text-xs">New</span>
+          </div>
+
+          <!-- 🎯 EDIT: Add your highlights here -->
+          <div class="flex flex-col items-center gap-1 flex-shrink-0">
+            <div class="story-ring w-16 h-16">
+              <div class="story-inner w-full h-full">
+                <!-- Replace with your highlight image -->
+                <img
+                  src="highlights.webp"
+                  alt="Highlight"
+                  class="w-full h-full rounded-full object-cover"
+                />
+              </div>
+            </div>
+            <span class="text-xs">Projects</span>
+          </div>
+
+          <!-- Add more highlights by copying above structure -->
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="border-t border-zinc-800">
+        <div class="flex">
+          <button
+            class="tab-active flex-1 py-3 flex items-center justify-center"
+            id="gridTab"
+          >
+            <i class="fas fa-th text-lg"></i>
+          </button>
+          <button
+            class="flex-1 py-3 flex items-center justify-center text-gray-500"
+            id="reelsTab"
+          >
+            <i class="far fa-play-circle text-lg"></i>
+          </button>
+          <button
+            class="flex-1 py-3 flex items-center justify-center text-gray-500"
+            id="taggedTab"
+          >
+            <i class="far fa-user text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Posts Grid -->
+      <div class="posts-grid" id="postsGrid">
+        <!-- 📷 EDIT: Replace these with your post images -->
+
+        <!-- Post 1 (Pinned) -->
+        <div class="post-item">
+          <!-- Replace with your image -->
+          <img
+            src="https://via.placeholder.com/400x400/1a1a1a/666666?text=Post+1"
+            alt="Post 1"
+            class="post-img"
+          />
+          <i class="fas fa-thumbtack pin-icon"></i>
+          <div class="post-overlay">
+            <div class="flex items-center gap-2 text-white font-semibold">
+              <i class="fas fa-heart"></i>
+              <span>245</span>
+            </div>
+            <div class="flex items-center gap-2 text-white font-semibold">
+              <i class="fas fa-comment"></i>
+              <span>12</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Post 2 -->
+        <div class="post-item">
+          <img
+            src="https://via.placeholder.com/400x400/1a1a1a/666666?text=Post+2"
+            alt="Post 2"
+            class="post-img"
+          />
+          <div class="post-overlay">
+            <div class="flex items-center gap-2 text-white font-semibold">
+              <i class="fas fa-heart"></i>
+              <span>189</span>
+            </div>
+            <div class="flex items-center gap-2 text-white font-semibold">
+              <i class="fas fa-comment"></i>
+              <span>8</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Post 3 - Add your own -->
+        <div class="post-item">
+          <div
+            class="w-full h-full flex items-center justify-center bg-zinc-900"
+          >
+            <i class="fas fa-plus text-4xl text-gray-600"></i>
+          </div>
+        </div>
+
+        <!-- 📷 ADD MORE POSTS: Copy this structure -->
+        <!--
+            <div class="post-item">
+                <img src="your-image.jpg" alt="Post" class="post-img">
+                <div class="post-overlay">
+                    <div class="flex items-center gap-2 text-white font-semibold">
+                        <i class="fas fa-heart"></i>
+                        <span>0</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-white font-semibold">
+                        <i class="fas fa-comment"></i>
+                        <span>0</span>
+                    </div>
+                </div>
+            </div>
+            -->
+      </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <div class="flex justify-around items-center px-2">
+        <button class="flex items-center justify-center w-12 h-12">
+          <i class="fas fa-home text-2xl"></i>
+        </button>
+        <button class="flex items-center justify-center w-12 h-12">
+          <i class="fas fa-search text-2xl"></i>
+        </button>
+        <button class="flex items-center justify-center w-12 h-12">
+          <i class="far fa-plus-square text-2xl"></i>
+        </button>
+        <button class="flex items-center justify-center w-12 h-12">
+          <i class="far fa-heart text-2xl"></i>
+        </button>
+        <button class="flex items-center justify-center w-12 h-12">
+          <!-- 📸 EDIT: Add your profile pic here too -->
+          <div class="w-7 h-7 rounded-full border border-white overflow-hidden">
+            <img
+              src="dp.webp"
+              alt="Profile"
+              class="w-full h-full object-cover"
+            />
+          </div>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Theme Toggle (Hidden) -->
+    <button
+      id="themeToggle"
+      class="fixed top-20 right-4 w-10 h-10 bg-zinc-800 rounded-full flex items-center justify-center z-50 shadow-lg"
+    >
+      <i class="fas fa-sun text-yellow-400 hidden" id="sunIcon"></i>
+      <i class="fas fa-moon text-blue-400" id="moonIcon"></i>
+    </button>
+
+    <script src="app.js"></script>
+  </body>
+</html>
