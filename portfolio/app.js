@@ -1,30 +1,3 @@
-// Prevent pull-to-refresh globally
-document.body.style.overscrollBehavior = "none";
-let lastTouchY = 0;
-
-document.addEventListener(
-  "touchstart",
-  (e) => {
-    lastTouchY = e.touches[0].clientY;
-  },
-  { passive: true }
-);
-
-document.addEventListener(
-  "touchmove",
-  (e) => {
-    const touchY = e.touches[0].clientY;
-    const touchYDelta = touchY - lastTouchY;
-    lastTouchY = touchY;
-
-    // If scrolled to top and trying to scroll up, prevent
-    if (window.scrollY === 0 && touchYDelta > 0) {
-      e.preventDefault();
-    }
-  },
-  { passive: false }
-);
-
 // Post data - Edit your captions here
 const postData = {
   0: {
