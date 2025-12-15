@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
     <title>zaryab.x2 • Instagram</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link
@@ -23,8 +26,8 @@
         background: #000;
         color: #fff;
         transition: background-color 0.3s, color 0.3s;
+        overscroll-behavior-y: none;
       }
-
       /* Desktop Layout */
       @media (min-width: 1025px) {
         body {
@@ -198,7 +201,6 @@
           display: none;
         }
       }
-
       /* Hide Scrollbar */
       .hide-scrollbar::-webkit-scrollbar {
         display: none;
@@ -206,6 +208,30 @@
       .hide-scrollbar {
         -ms-overflow-style: none;
         scrollbar-width: none;
+      }
+
+      /* Prevent pull-to-refresh - ADD THIS NEW SECTION */
+      html {
+        overscroll-behavior: none;
+      }
+
+      body.modal-open {
+        overflow: hidden;
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        overscroll-behavior: none;
+      }
+
+      #mobileModal {
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      #mobileScrollContainer {
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
       }
 
       /* Music Player */
