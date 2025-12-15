@@ -335,6 +335,48 @@ document.getElementById("closeMobile").addEventListener("click", () => {
   document.body.style.overflow = "auto";
 });
 
+// Mobile: Handle swipe down to close
+let touchStartY = 0;
+let touchEndY = 0;
+let initialScrollTop = 0;
+
+mobileScrollContainer.addEventListener(
+  "touchstart",
+  (e) => {
+    touchStartY = e.touches[0].clientY;
+    initialScrollTop = mobileScrollContainer.scrollTop;
+  },
+  { passive: true }
+);
+
+mobileScrollContainer.addEventListener(
+  "touchmove",
+  (e) => {
+    touchEndY = e.touches[0].clientY;
+
+    // Prevent pull-to-refresh when scrolled to top and swiping down
+    if (mobileScrollContainer.scrollTop === 0 && touchEndY > touchStartY) {
+      e.preventDefault();
+    }
+  },
+  { passive: false }
+);
+
+mobileScrollContainer.addEventListener("touchend", () => {
+  const swipeDistance = touchEndY - touchStartY;
+  const minSwipeDistance = 100; // Minimum swipe distance to close
+
+  // Only close if we're at the top of the first post and swiping down significantly
+  if (initialScrollTop === 0 && swipeDistance > minSwipeDistance) {
+    mobileModal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  touchStartY = 0;
+  touchEndY = 0;
+  initialScrollTop = 0;
+});
+
 // Desktop: Like Button
 dLike.addEventListener("click", () => {
   dLiked = !dLiked;
@@ -401,6 +443,9 @@ function openPost(index) {
 
     mobileModal.style.display = "flex";
     document.body.style.overflow = "hidden";
+
+    // Prevent pull-to-refresh on the modal
+    mobileScrollContainer.style.overscrollBehavior = "contain";
 
     // Scroll to the clicked post
     setTimeout(() => {
