@@ -80,38 +80,13 @@ const createMobileModal = () => {
   m.id = "mobileModal";
   m.className = "fixed inset-0 bg-black z-[100] hidden flex-col";
   m.innerHTML = `
-    <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-800">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-800 flex-shrink-0">
       <button id="closeMobile"><i class="fas fa-arrow-left text-xl"></i></button>
-      <span class="font-semibold">Post</span>
+      <span class="font-semibold">Posts</span>
       <div class="w-6"></div>
     </div>
-    <div class="flex-1 overflow-y-auto hide-scrollbar">
-      <div class="w-full bg-black flex items-center justify-center" style="max-height:60vh">
-        <img id="mImg" src="" class="w-full h-full object-contain"/>
-      </div>
-      <div class="px-4 py-3">
-        <div class="flex items-center justify-between mb-3">
-          <div class="flex gap-4">
-            <button id="mLike"><i class="far fa-heart text-2xl"></i></button>
-            <button><i class="far fa-comment text-2xl"></i></button>
-            <button><i class="far fa-paper-plane text-2xl"></i></button>
-          </div>
-          <button id="mSave"><i class="far fa-bookmark text-2xl"></i></button>
-        </div>
-        <div class="font-semibold text-sm mb-2" id="mLikes">245 likes</div>
-        <div class="text-sm mb-3">
-          <span class="font-semibold">zaryab.x2</span>
-          <span id="mCaption" class="ml-1"></span>
-          <button id="mMore" class="text-gray-400 ml-1 hidden">more</button>
-        </div>
-        <button class="text-gray-400 text-sm mb-3">View all <span id="mCmts">12</span> comments</button>
-        <div class="text-xs text-gray-400" id="mTime">2 DAYS AGO</div>
-      </div>
-    </div>
-    <div class="border-t border-zinc-800 px-4 py-3 flex items-center gap-3">
-      <img src="dp.webp" class="w-8 h-8 rounded-full object-cover"/>
-      <input type="text" placeholder="Add a comment..." class="flex-1 bg-transparent text-sm outline-none"/>
-      <button class="text-blue-500 font-semibold text-sm">Post</button>
+    <div class="flex-1 overflow-y-auto hide-scrollbar snap-y snap-mandatory" id="mobileScrollContainer">
+      <!-- Posts will be dynamically inserted here -->
     </div>
   `;
   document.body.appendChild(m);
@@ -213,18 +188,76 @@ const posts = document.querySelectorAll(".post-item");
 let currentPost = null;
 let currentIndex = 0;
 
+// Store like/save states for each post
+const postStates = {};
+posts.forEach((_, idx) => {
+  postStates[idx] = { liked: false, saved: false, expanded: false };
+});
+
+// Create a single post card for mobile
+function createMobilePostCard(index) {
+  const post = postData[index] || {
+    caption: "No caption available",
+    likes: 0,
+    comments: 0,
+    timeAgo: "just now",
+  };
+  const img = posts[index].querySelector(".post-img");
+  const state = postStates[index];
+
+  const card = document.createElement("div");
+  card.className = "snap-start snap-always h-full flex flex-col";
+  card.dataset.index = index;
+  card.innerHTML = `
+    <div class="w-full bg-black flex items-center justify-center flex-shrink-0" style="height:60vh">
+      <img src="${img.src}" class="w-full h-full object-contain"/>
+    </div>
+    <div class="px-4 py-3 flex-shrink-0">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex gap-4">
+          <button class="post-like" data-index="${index}">
+            <i class="${
+              state.liked
+                ? "fas fa-heart text-2xl text-red-500"
+                : "far fa-heart text-2xl"
+            }"></i>
+          </button>
+          <button><i class="far fa-comment text-2xl"></i></button>
+          <button><i class="far fa-paper-plane text-2xl"></i></button>
+        </div>
+        <button class="post-save" data-index="${index}">
+          <i class="${
+            state.saved
+              ? "fas fa-bookmark text-2xl"
+              : "far fa-bookmark text-2xl"
+          }"></i>
+        </button>
+      </div>
+      <div class="font-semibold text-sm mb-2 post-likes" data-index="${index}">${
+    post.likes
+  } likes</div>
+      <div class="text-sm mb-3">
+        <span class="font-semibold">zaryab.x2</span>
+        <span class="post-caption" data-index="${index}">${
+    state.expanded ? post.caption : truncate(post.caption)
+  }</span>
+        <button class="post-more text-gray-400 ml-1 ${
+          post.caption.length <= 100 ? "hidden" : ""
+        }" data-index="${index}">
+          ${state.expanded ? "less" : "more"}
+        </button>
+      </div>
+      <button class="text-gray-400 text-sm mb-3">View all ${
+        post.comments
+      } comments</button>
+      <div class="text-xs text-gray-400">${post.timeAgo.toUpperCase()}</div>
+    </div>
+  `;
+  return card;
+}
+
 // Mobile Modal Elements
-const mImg = document.getElementById("mImg");
-const mCaption = document.getElementById("mCaption");
-const mMore = document.getElementById("mMore");
-const mLikes = document.getElementById("mLikes");
-const mCmts = document.getElementById("mCmts");
-const mTime = document.getElementById("mTime");
-const mLike = document.getElementById("mLike");
-const mSave = document.getElementById("mSave");
-let mExpanded = false;
-let mLiked = false;
-let mSaved = false;
+const mobileScrollContainer = document.getElementById("mobileScrollContainer");
 
 // Desktop Modal Elements
 const dImg = document.getElementById("dImg");
@@ -237,41 +270,68 @@ const dSave = document.getElementById("dSave");
 let dLiked = false;
 let dSaved = false;
 
-// Mobile: Expand/Collapse Caption
-mMore.addEventListener("click", () => {
-  mExpanded = !mExpanded;
-  mCaption.textContent = mExpanded
-    ? currentPost.caption
-    : truncate(currentPost.caption);
-  mMore.textContent = mExpanded ? "less" : "more";
-});
+// Mobile: Handle interactions with event delegation
+mobileScrollContainer.addEventListener("click", (e) => {
+  // Like button
+  if (e.target.closest(".post-like")) {
+    const btn = e.target.closest(".post-like");
+    const index = parseInt(btn.dataset.index);
+    const state = postStates[index];
+    const post = postData[index];
 
-// Mobile: Like Button
-mLike.addEventListener("click", () => {
-  mLiked = !mLiked;
-  const icon = mLike.querySelector("i");
-  if (mLiked) {
-    icon.className = "fas fa-heart text-2xl text-red-500";
-    currentPost.likes++;
-  } else {
-    icon.className = "far fa-heart text-2xl";
-    currentPost.likes--;
+    state.liked = !state.liked;
+    const icon = btn.querySelector("i");
+
+    if (state.liked) {
+      icon.className = "fas fa-heart text-2xl text-red-500";
+      post.likes++;
+    } else {
+      icon.className = "far fa-heart text-2xl";
+      post.likes--;
+    }
+
+    const likesEl = document.querySelector(
+      `.post-likes[data-index="${index}"]`
+    );
+    if (likesEl) likesEl.textContent = `${post.likes} likes`;
   }
-  mLikes.textContent = `${currentPost.likes} likes`;
-});
 
-// Mobile: Save Button
-mSave.addEventListener("click", () => {
-  mSaved = !mSaved;
-  const icon = mSave.querySelector("i");
-  icon.className = mSaved
-    ? "fas fa-bookmark text-2xl"
-    : "far fa-bookmark text-2xl";
+  // Save button
+  if (e.target.closest(".post-save")) {
+    const btn = e.target.closest(".post-save");
+    const index = parseInt(btn.dataset.index);
+    const state = postStates[index];
+
+    state.saved = !state.saved;
+    const icon = btn.querySelector("i");
+    icon.className = state.saved
+      ? "fas fa-bookmark text-2xl"
+      : "far fa-bookmark text-2xl";
+  }
+
+  // More/Less button
+  if (e.target.closest(".post-more")) {
+    const btn = e.target.closest(".post-more");
+    const index = parseInt(btn.dataset.index);
+    const state = postStates[index];
+    const post = postData[index];
+
+    state.expanded = !state.expanded;
+    const captionEl = document.querySelector(
+      `.post-caption[data-index="${index}"]`
+    );
+    if (captionEl) {
+      captionEl.textContent = state.expanded
+        ? post.caption
+        : truncate(post.caption);
+      btn.textContent = state.expanded ? "less" : "more";
+    }
+  }
 });
 
 // Mobile: Close Modal
 document.getElementById("closeMobile").addEventListener("click", () => {
-  mobileModal.style.display = "none"; // Use inline style
+  mobileModal.style.display = "none";
   document.body.style.overflow = "auto";
 });
 
@@ -300,7 +360,7 @@ dSave.addEventListener("click", () => {
 
 // Desktop: Close Modal
 document.getElementById("closeDesktop").addEventListener("click", () => {
-  desktopModal.style.display = "none"; // Use inline style
+  desktopModal.style.display = "none";
   document.body.style.overflow = "auto";
 });
 
@@ -330,20 +390,27 @@ function openPost(index) {
   };
 
   if (isMobile()) {
-    // Open Mobile Modal
-    mImg.src = img.src;
-    mCaption.textContent = truncate(currentPost.caption);
-    mMore.classList.toggle("hidden", currentPost.caption.length <= 100);
-    mLikes.textContent = `${currentPost.likes} likes`;
-    mCmts.textContent = currentPost.comments;
-    mTime.textContent = currentPost.timeAgo.toUpperCase();
-    mExpanded = false;
-    mLiked = false;
-    mSaved = false;
-    mLike.querySelector("i").className = "far fa-heart text-2xl";
-    mSave.querySelector("i").className = "far fa-bookmark text-2xl";
-    mobileModal.style.display = "flex"; // Use inline style
+    // Open Mobile Modal with all posts
+    mobileScrollContainer.innerHTML = "";
+
+    // Create cards for all posts
+    posts.forEach((_, idx) => {
+      const card = createMobilePostCard(idx);
+      mobileScrollContainer.appendChild(card);
+    });
+
+    mobileModal.style.display = "flex";
     document.body.style.overflow = "hidden";
+
+    // Scroll to the clicked post
+    setTimeout(() => {
+      const targetCard = mobileScrollContainer.querySelector(
+        `[data-index="${index}"]`
+      );
+      if (targetCard) {
+        targetCard.scrollIntoView({ behavior: "instant", block: "start" });
+      }
+    }, 0);
   } else {
     // Open Desktop Modal
     dImg.src = img.src;
@@ -355,7 +422,7 @@ function openPost(index) {
     dSaved = false;
     dLike.querySelector("i").className = "far fa-heart text-2xl";
     dSave.querySelector("i").className = "far fa-bookmark text-2xl";
-    desktopModal.style.display = "flex"; // Use inline style for desktop
+    desktopModal.style.display = "flex";
     document.body.style.overflow = "hidden";
   }
 }
