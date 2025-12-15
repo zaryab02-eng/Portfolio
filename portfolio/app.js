@@ -332,19 +332,22 @@ mobileScrollContainer.addEventListener("click", (e) => {
 // Mobile: Close Modal
 document.getElementById("closeMobile").addEventListener("click", () => {
   mobileModal.style.display = "none";
+  document.body.classList.remove("modal-open");
   document.body.style.overflow = "auto";
 });
 
-// Mobile: Handle swipe down to close
+// Mobile: Handle swipe down to close with better detection
 let touchStartY = 0;
 let touchEndY = 0;
 let initialScrollTop = 0;
+let isDragging = false;
 
 mobileScrollContainer.addEventListener(
   "touchstart",
   (e) => {
     touchStartY = e.touches[0].clientY;
     initialScrollTop = mobileScrollContainer.scrollTop;
+    isDragging = false;
   },
   { passive: true }
 );
@@ -353,9 +356,11 @@ mobileScrollContainer.addEventListener(
   "touchmove",
   (e) => {
     touchEndY = e.touches[0].clientY;
+    const currentScrollTop = mobileScrollContainer.scrollTop;
 
-    // Prevent pull-to-refresh when scrolled to top and swiping down
-    if (mobileScrollContainer.scrollTop === 0 && touchEndY > touchStartY) {
+    // If at the very top and trying to pull down, prevent default
+    if (currentScrollTop <= 0 && touchEndY > touchStartY) {
+      isDragging = true;
       e.preventDefault();
     }
   },
@@ -364,17 +369,19 @@ mobileScrollContainer.addEventListener(
 
 mobileScrollContainer.addEventListener("touchend", () => {
   const swipeDistance = touchEndY - touchStartY;
-  const minSwipeDistance = 100; // Minimum swipe distance to close
+  const minSwipeDistance = 150; // Increased threshold
 
-  // Only close if we're at the top of the first post and swiping down significantly
-  if (initialScrollTop === 0 && swipeDistance > minSwipeDistance) {
+  // Close modal if swiped down significantly from the top
+  if (isDragging && initialScrollTop <= 0 && swipeDistance > minSwipeDistance) {
     mobileModal.style.display = "none";
+    document.body.classList.remove("modal-open");
     document.body.style.overflow = "auto";
   }
 
   touchStartY = 0;
   touchEndY = 0;
   initialScrollTop = 0;
+  isDragging = false;
 });
 
 // Desktop: Like Button
@@ -442,10 +449,8 @@ function openPost(index) {
     });
 
     mobileModal.style.display = "flex";
+    document.body.classList.add("modal-open");
     document.body.style.overflow = "hidden";
-
-    // Prevent pull-to-refresh on the modal
-    mobileScrollContainer.style.overscrollBehavior = "contain";
 
     // Scroll to the clicked post
     setTimeout(() => {
