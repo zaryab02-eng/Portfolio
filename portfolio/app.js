@@ -1,485 +1,172 @@
-// Post data - Edit your captions here
-const postData = {
-  0: {
-    caption:
-      "Apple Website Clone 🍎\n\nBuilt with HTML, CSS & JavaScript. Smooth animations and responsive design. Check out my portfolio for more projects!\n\n#webdevelopment #frontend #apple #coding",
-    likes: 245,
-    comments: 12,
-    timeAgo: "August 11, 2024",
-  },
-  1: {
-    caption:
-      "Age Calculator App 🎂\n\nSimple yet powerful age calculator. Calculate your exact age in years, months, and days!\n\n#javascript #webdev #calculator",
-    likes: 189,
-    comments: 8,
-    timeAgo: "August 5, 2024",
-  },
-  2: {
-    caption:
-      "Task Management System 📝\n\nFull-featured task manager with drag & drop, priorities, and deadlines. Built with React!\n\n#react #productivity #taskmanager",
-    likes: 156,
-    comments: 15,
-    timeAgo: "July 28, 2024",
-  },
+// Edit projects here. type: "client" or "personal"
+const projects = [
+  { title: "Neu Natusz Healthcare", type: "client", img: "neu-natusz.png", url: "https://natusz.pages.dev",
+    text: "Website and owner-run admin app for a pharmaceutical marketing company.",
+    points: ["Product pages, GSAP gallery and WhatsApp enquiry button", "Installable admin PWA: the owner updates products from his phone", "Pre-rendered pages, JSON-LD and sitemap for SEO"],
+    stack: "React, Vite, Tailwind CSS, GSAP, Firebase, Cloudinary, Cloudflare Pages" },
+  { title: "Gym-Z", type: "client", img: "gym-z.png", url: "https://gymzee.vercel.app",
+    text: "Offline-capable gym membership PWA for The Gainer Gym.",
+    points: ["Needs Attention dashboard, renewals, Loyalty Streaks and blacklist", "Public Gym Rankings leaderboard", "Firestore data organised per gym"],
+    stack: "React, Vite, Tailwind CSS, React Router, Firebase, PWA" },
+  { title: "Sham's Alam Gun House", type: "client", img: "shams-alam.png", url: "https://shamsalamgunhouse.vercel.app",
+    text: "Website for a licensed firearm restoration workshop with a 90-year, four-generation history.",
+    points: ["Keyboard-accessible before/after slider", "Framer Motion animations and typed content", "Lazy loading, code-splitting and WhatsApp contact"],
+    stack: "React, TypeScript, Vite, Tailwind CSS, Framer Motion" },
+  { title: "Sayit", type: "personal", img: "sayit.png", url: "https://sayit-two.vercel.app",
+    text: "Anonymous confession app for your city.",
+    points: ["GPS city detection, live feeds and a Leaflet hotspot map", "Private rooms, moderation, English, Hindi and Urdu", "Share-to-Story card"],
+    stack: "React 19, Vite, Tailwind CSS 4, Firebase, Leaflet" },
+  { title: "AI Escape", type: "personal", img: "ai-escape.png", url: "https://aiescape.vercel.app",
+    text: "Real-time multiplayer escape room where the Gemini API writes the puzzles.",
+    points: ["Four custom mini-games and a leaderboard", "Realtime player sync, admin controls and PDF export"],
+    stack: "React, Firebase Realtime Database, Gemini API" },
+];
+
+const links = [
+  ["fa-solid fa-envelope", "mohdzaryab99@gmail.com", "mailto:mohdzaryab99@gmail.com"],
+  ["fa-brands fa-linkedin", "LinkedIn", "https://www.linkedin.com/in/mohd-zaryab-678295365"],
+  ["fa-brands fa-github", "GitHub", "https://github.com/zaryab02-eng"],
+  ["fa-brands fa-x-twitter", "X", "https://x.com/zaryab212"],
+  ["fa-brands fa-youtube", "YouTube", "https://youtube.com/@fr.zaryab"],
+];
+
+const stories = {
+  about: `<p>I'm a frontend developer working mainly with React, Tailwind CSS and Firebase. As a freelancer I've taken real projects from the client's brief to a live site: layout, components, Firebase, SEO and deployment.</p>
+    <p>I use AI tools like Claude and Gemini to build faster, understand unfamiliar code and fix errors. My JavaScript fundamentals are what I'm actively strengthening, and I'm looking for a junior role or internship where I can learn inside a team.</p>`,
+  skills: `<p><b>Core</b><br>HTML5, CSS3, JavaScript, React, Tailwind CSS</p>
+    <p><b>Also used</b><br>TypeScript, React Router, Vite, GSAP, Framer Motion</p>
+    <p><b>Backend exposure</b><br>Firebase Auth, Firestore, Realtime Database, REST APIs</p>
+    <p><b>Web platform</b><br>Responsive design, PWAs, SEO and accessibility basics</p>
+    <p><b>Tools</b><br>Git, GitHub, Vercel, Cloudflare Pages, Claude, Gemini</p>
+    <p class="muted">Currently learning: MySQL</p>`,
+  links: `<div class="links">${links.map(([i, t, u]) => `<a href="${u}" target="_blank" rel="noopener"><i class="${i}"></i>${t}</a>`).join("")}</div>`,
+  contact: `<form id="form">
+    <input name="name" placeholder="Name" aria-label="Name" required>
+    <input name="email" type="email" placeholder="Email" aria-label="Email" required>
+    <input name="subject" placeholder="Subject" aria-label="Subject" required>
+    <textarea name="message" rows="4" placeholder="Message…" aria-label="Message" required></textarea>
+    <button class="btn primary">Send message</button>
+    <p id="status" role="status"></p></form>`,
 };
 
-// Music Player
-const musicPlayer = document.getElementById("musicPlayer");
-if (musicPlayer) {
-  const playBtn = document.getElementById("playBtn");
-  const playIcon = document.getElementById("playIcon");
-  const pauseIcon = document.getElementById("pauseIcon");
-  const musicWave = document.getElementById("musicWave");
-  const waveBars = musicWave.querySelectorAll(".wave-bar");
-  const audioPlayer = document.getElementById("audioPlayer");
-  let isPlaying = false;
+const $ = (s) => document.querySelector(s);
+const modal = $("#modal");
+const content = $("#content");
+const liked = new Set();
+let visible = projects;
+let current = -1; // index of the open project, -1 for stories
 
-  musicPlayer.addEventListener("click", () => {
-    isPlaying = !isPlaying;
-    if (isPlaying) {
-      playIcon.classList.add("hidden");
-      pauseIcon.classList.remove("hidden");
-      waveBars.forEach((bar) => {
-        bar.classList.remove("paused");
-        bar.classList.add("playing");
-      });
-      audioPlayer.play();
-    } else {
-      playIcon.classList.remove("hidden");
-      pauseIcon.classList.add("hidden");
-      waveBars.forEach((bar) => {
-        bar.classList.add("paused");
-        bar.classList.remove("playing");
-      });
-      audioPlayer.pause();
-    }
-  });
+const head = (title) => `<div class="head"><img src="dp.webp" alt="">${title}</div>`;
+
+function open(html) {
+  content.innerHTML = html;
+  if (!modal.open) modal.showModal();
+  modal.scrollTop = 0;
 }
 
-// Tab Switching
-const tabs = document.querySelectorAll(".flex-1.py-3");
-tabs.forEach((tab) => {
-  tab.addEventListener("click", () => {
-    tabs.forEach((t) => t.classList.remove("tab-active", "text-white"));
-    tabs.forEach((t) => t.classList.add("text-gray-500"));
-    tab.classList.add("tab-active", "text-white");
-    tab.classList.remove("text-gray-500");
-  });
-});
-
-// Check device type
-const isMobile = () => window.innerWidth <= 1024;
-
-// Truncate caption
-const truncate = (text, len = 100) =>
-  text.length > len ? text.substring(0, len) + "..." : text;
-
-// ============= MOBILE MODAL =============
-const createMobileModal = () => {
-  const m = document.createElement("div");
-  m.id = "mobileModal";
-  m.className = "fixed inset-0 bg-black z-[100] hidden flex-col";
-  m.innerHTML = `
-    <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-800 flex-shrink-0">
-      <button id="closeMobile"><i class="fas fa-arrow-left text-xl"></i></button>
-      <span class="font-semibold">Posts</span>
-      <div class="w-6"></div>
-    </div>
-    <div class="flex-1 overflow-y-auto hide-scrollbar snap-y snap-mandatory" id="mobileScrollContainer">
-      <!-- Posts will be dynamically inserted here -->
-    </div>
-  `;
-  document.body.appendChild(m);
-  return m;
-};
-
-// ============= DESKTOP MODAL =============
-const createDesktopModal = () => {
-  const m = document.createElement("div");
-  m.id = "desktopModal";
-  m.className =
-    "fixed inset-0 bg-black bg-opacity-95 z-[100] hidden lg:flex items-center justify-center";
-  m.innerHTML = `
-    <button id="closeDesktop" class="absolute top-4 right-4 text-white text-3xl w-10 h-10 flex items-center justify-center hover:bg-white hover:bg-opacity-10 rounded-full transition z-10">
-      <i class="fas fa-times"></i>
-    </button>
-    <button id="prevPost" class="absolute left-4 top-1/2 -translate-y-1/2 text-white text-2xl w-10 h-10 flex items-center justify-center hover:bg-white hover:bg-opacity-10 rounded-full transition z-10">
-      <i class="fas fa-chevron-left"></i>
-    </button>
-    <button id="nextPost" class="absolute right-4 top-1/2 -translate-y-1/2 text-white text-2xl w-10 h-10 flex items-center justify-center hover:bg-white hover:bg-opacity-10 rounded-full transition z-10" style="right: 4rem;">
-      <i class="fas fa-chevron-right"></i>
-    </button>
-    
-    <div class="flex bg-black" style="max-width:1200px;max-height:90vh;width:90vw;height:90vh;">
-      <!-- Left Side - Image -->
-      <div class="flex-1 bg-black flex items-center justify-center">
-        <img id="dImg" src="" class="max-w-full max-h-full object-contain"/>
+function openPost(i) {
+  current = i;
+  const p = visible[i];
+  const on = liked.has(p.title);
+  open(`${head("zaryab.x2")}
+    <img class="shot" src="${p.img}" alt="${p.title} screenshot">
+    <div class="body">
+      <div class="row">
+        <button id="like" aria-label="Like" aria-pressed="${on}" class="${on ? "liked" : ""}"><i class="${on ? "fa-solid" : "fa-regular"} fa-heart"></i></button>
+        <button data-step="-1" aria-label="Previous project"><i class="fa-solid fa-chevron-left"></i></button>
+        <button data-step="1" aria-label="Next project"><i class="fa-solid fa-chevron-right"></i></button>
+        <a class="btn primary" href="${p.url}" target="_blank" rel="noopener">Visit live site</a>
       </div>
-      
-      <!-- Right Side - Comments & Details -->
-      <div class="w-[500px] bg-black border-l border-zinc-800 flex flex-col">
-        <!-- Header -->
-        <div class="flex items-center justify-between p-4 border-b border-zinc-800">
-          <div class="flex items-center gap-3">
-            <img src="dp.webp" class="w-8 h-8 rounded-full object-cover"/>
-            <span class="font-semibold text-sm">zaryab.x2</span>
-          </div>
-          <button><i class="fas fa-ellipsis-h"></i></button>
-        </div>
-        
-        <!-- Comments Section (Scrollable) -->
-        <div class="flex-1 overflow-y-auto p-4 hide-scrollbar" id="dComments">
-          <!-- Caption as first comment -->
-          <div class="flex gap-3 mb-4">
-            <img src="dp.webp" class="w-8 h-8 rounded-full object-cover flex-shrink-0"/>
-            <div class="flex-1">
-              <div class="text-sm">
-                <span class="font-semibold">zaryab.x2</span>
-                <span id="dCaption" class="ml-1"></span>
-              </div>
-              <div class="text-xs text-gray-400 mt-1" id="dTime">2 DAYS AGO</div>
-            </div>
-          </div>
-          
-          <!-- No comments placeholder -->
-          <div class="text-center text-gray-400 py-12">
-            <div class="text-xl font-semibold mb-2">No comments yet.</div>
-            <div class="text-sm">Start the conversation.</div>
-          </div>
-        </div>
-        
-        <!-- Actions & Comment Input (Fixed at bottom) -->
-        <div class="border-t border-zinc-800">
-          <div class="p-4 pb-2">
-            <div class="flex items-center justify-between mb-2">
-              <div class="flex gap-4">
-                <button id="dLike"><i class="far fa-heart text-2xl"></i></button>
-                <button><i class="far fa-comment text-2xl"></i></button>
-                <button><i class="far fa-paper-plane text-2xl"></i></button>
-              </div>
-              <button id="dSave"><i class="far fa-bookmark text-2xl"></i></button>
-            </div>
-            <div class="font-semibold text-sm mb-1" id="dLikes">245 likes</div>
-            <div class="text-xs text-gray-400 uppercase" id="dTimeAgo">AUGUST 11, 2024</div>
-          </div>
-          
-          <div class="border-t border-zinc-800 px-4 py-3 flex items-center gap-3">
-            <button><i class="far fa-smile text-2xl"></i></button>
-            <input type="text" placeholder="Add a comment..." class="flex-1 bg-transparent text-sm outline-none"/>
-            <button class="text-blue-500 font-semibold text-sm opacity-50">Post</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  `;
-  document.body.appendChild(m);
-  return m;
-};
-
-const mobileModal = createMobileModal();
-const desktopModal = createDesktopModal();
-
-// Ensure modals are hidden on page load
-mobileModal.style.display = "none";
-desktopModal.style.display = "none";
-
-// Get all posts
-const posts = document.querySelectorAll(".post-item");
-let currentPost = null;
-let currentIndex = 0;
-
-// Store like/save states for each post
-const postStates = {};
-posts.forEach((_, idx) => {
-  postStates[idx] = { liked: false, saved: false, expanded: false };
-});
-
-// Create a single post card for mobile
-function createMobilePostCard(index) {
-  const post = postData[index] || {
-    caption: "No caption available",
-    likes: 0,
-    comments: 0,
-    timeAgo: "just now",
-  };
-  const img = posts[index].querySelector(".post-img");
-  const state = postStates[index];
-
-  const card = document.createElement("div");
-  card.className = "snap-start snap-always h-full flex flex-col";
-  card.dataset.index = index;
-  card.innerHTML = `
-    <div class="w-full bg-black flex items-center justify-center flex-shrink-0" style="height:60vh">
-      <img src="${img.src}" class="w-full h-full object-contain"/>
-    </div>
-    <div class="px-4 py-3 flex-shrink-0">
-      <div class="flex items-center justify-between mb-3">
-        <div class="flex gap-4">
-          <button class="post-like" data-index="${index}">
-            <i class="${
-              state.liked
-                ? "fas fa-heart text-2xl text-red-500"
-                : "far fa-heart text-2xl"
-            }"></i>
-          </button>
-          <button><i class="far fa-comment text-2xl"></i></button>
-          <button><i class="far fa-paper-plane text-2xl"></i></button>
-        </div>
-        <button class="post-save" data-index="${index}">
-          <i class="${
-            state.saved
-              ? "fas fa-bookmark text-2xl"
-              : "far fa-bookmark text-2xl"
-          }"></i>
-        </button>
-      </div>
-      <div class="font-semibold text-sm mb-2 post-likes" data-index="${index}">${
-    post.likes
-  } likes</div>
-      <div class="text-sm mb-3">
-        <span class="font-semibold">zaryab.x2</span>
-        <span class="post-caption" data-index="${index}">${
-    state.expanded ? post.caption : truncate(post.caption)
-  }</span>
-        <button class="post-more text-gray-400 ml-1 ${
-          post.caption.length <= 100 ? "hidden" : ""
-        }" data-index="${index}">
-          ${state.expanded ? "less" : "more"}
-        </button>
-      </div>
-      <button class="text-gray-400 text-sm mb-3">View all ${
-        post.comments
-      } comments</button>
-      <div class="text-xs text-gray-400">${post.timeAgo.toUpperCase()}</div>
-    </div>
-  `;
-  return card;
+      <p><b>${p.title}</b><br>${p.text}</p>
+      <ul>${p.points.map((t) => `<li>${t}</li>`).join("")}</ul>
+      <p class="muted">${p.stack}</p>
+    </div>`);
 }
 
-// Mobile Modal Elements
-const mobileScrollContainer = document.getElementById("mobileScrollContainer");
+function openStory(key) {
+  current = -1;
+  open(`${head(key[0].toUpperCase() + key.slice(1))}<div class="body">${stories[key]}</div>`);
+}
 
-// Desktop Modal Elements
-const dImg = document.getElementById("dImg");
-const dCaption = document.getElementById("dCaption");
-const dLikes = document.getElementById("dLikes");
-const dTime = document.getElementById("dTime");
-const dTimeAgo = document.getElementById("dTimeAgo");
-const dLike = document.getElementById("dLike");
-const dSave = document.getElementById("dSave");
-let dLiked = false;
-let dSaved = false;
+function renderGrid(tab = "all") {
+  visible = projects.filter((p) => tab === "all" || p.type === tab);
+  $("#grid").innerHTML = visible
+    .map((p, i) => `<button class="post" data-post="${i}" aria-label="${p.title}"><img src="${p.img}" alt="" loading="lazy"><span>${p.title}</span></button>`)
+    .join("");
+}
 
-// Mobile: Handle interactions with event delegation
-mobileScrollContainer.addEventListener("click", (e) => {
-  // Like button
-  if (e.target.closest(".post-like")) {
-    const btn = e.target.closest(".post-like");
-    const index = parseInt(btn.dataset.index);
-    const state = postStates[index];
-    const post = postData[index];
+document.addEventListener("click", async (e) => {
+  const t = e.target.closest("button");
+  if (!t) return;
+  const { story, post, tab, step } = t.dataset;
 
-    state.liked = !state.liked;
-    const icon = btn.querySelector("i");
-
-    if (state.liked) {
-      icon.className = "fas fa-heart text-2xl text-red-500";
-      post.likes++;
-    } else {
-      icon.className = "far fa-heart text-2xl";
-      post.likes--;
-    }
-
-    const likesEl = document.querySelector(
-      `.post-likes[data-index="${index}"]`
-    );
-    if (likesEl) likesEl.textContent = `${post.likes} likes`;
-  }
-
-  // Save button
-  if (e.target.closest(".post-save")) {
-    const btn = e.target.closest(".post-save");
-    const index = parseInt(btn.dataset.index);
-    const state = postStates[index];
-
-    state.saved = !state.saved;
-    const icon = btn.querySelector("i");
-    icon.className = state.saved
-      ? "fas fa-bookmark text-2xl"
-      : "far fa-bookmark text-2xl";
-  }
-
-  // More/Less button
-  if (e.target.closest(".post-more")) {
-    const btn = e.target.closest(".post-more");
-    const index = parseInt(btn.dataset.index);
-    const state = postStates[index];
-    const post = postData[index];
-
-    state.expanded = !state.expanded;
-    const captionEl = document.querySelector(
-      `.post-caption[data-index="${index}"]`
-    );
-    if (captionEl) {
-      captionEl.textContent = state.expanded
-        ? post.caption
-        : truncate(post.caption);
-      btn.textContent = state.expanded ? "less" : "more";
-    }
-  }
-});
-
-// Mobile: Close Modal
-document.getElementById("closeMobile").addEventListener("click", () => {
-  mobileModal.style.display = "none";
-  document.body.classList.remove("modal-open");
-  document.body.style.overflow = "auto";
-});
-
-// Mobile: Handle swipe down to close with better detection
-let touchStartY = 0;
-let touchEndY = 0;
-let initialScrollTop = 0;
-let isDragging = false;
-
-mobileScrollContainer.addEventListener(
-  "touchstart",
-  (e) => {
-    touchStartY = e.touches[0].clientY;
-    initialScrollTop = mobileScrollContainer.scrollTop;
-    isDragging = false;
-  },
-  { passive: true }
-);
-
-mobileScrollContainer.addEventListener(
-  "touchmove",
-  (e) => {
-    touchEndY = e.touches[0].clientY;
-    const currentScrollTop = mobileScrollContainer.scrollTop;
-
-    // If at the very top and trying to pull down, prevent default
-    if (currentScrollTop <= 0 && touchEndY > touchStartY) {
-      isDragging = true;
-      e.preventDefault();
-    }
-  },
-  { passive: false }
-);
-
-mobileScrollContainer.addEventListener("touchend", () => {
-  const swipeDistance = touchEndY - touchStartY;
-  const minSwipeDistance = 150; // Increased threshold
-
-  // Close modal if swiped down significantly from the top
-  if (isDragging && initialScrollTop <= 0 && swipeDistance > minSwipeDistance) {
-    mobileModal.style.display = "none";
-    document.body.classList.remove("modal-open");
-    document.body.style.overflow = "auto";
-  }
-
-  touchStartY = 0;
-  touchEndY = 0;
-  initialScrollTop = 0;
-  isDragging = false;
-});
-
-// Desktop: Like Button
-dLike.addEventListener("click", () => {
-  dLiked = !dLiked;
-  const icon = dLike.querySelector("i");
-  if (dLiked) {
-    icon.className = "fas fa-heart text-2xl text-red-500";
-    currentPost.likes++;
-  } else {
-    icon.className = "far fa-heart text-2xl";
-    currentPost.likes--;
-  }
-  dLikes.textContent = `${currentPost.likes} likes`;
-});
-
-// Desktop: Save Button
-dSave.addEventListener("click", () => {
-  dSaved = !dSaved;
-  const icon = dSave.querySelector("i");
-  icon.className = dSaved
-    ? "fas fa-bookmark text-2xl"
-    : "far fa-bookmark text-2xl";
-});
-
-// Desktop: Close Modal
-document.getElementById("closeDesktop").addEventListener("click", () => {
-  desktopModal.style.display = "none";
-  document.body.style.overflow = "auto";
-});
-
-// Desktop: Previous/Next Post
-document.getElementById("prevPost").addEventListener("click", () => {
-  currentIndex = (currentIndex - 1 + posts.length) % posts.length;
-  openPost(currentIndex);
-});
-
-document.getElementById("nextPost").addEventListener("click", () => {
-  currentIndex = (currentIndex + 1) % posts.length;
-  openPost(currentIndex);
-});
-
-// Function to open a post
-function openPost(index) {
-  const post = posts[index];
-  const img = post.querySelector(".post-img");
-  if (!img || !img.src) return;
-
-  currentIndex = index;
-  currentPost = postData[index] || {
-    caption: "No caption available",
-    likes: 0,
-    comments: 0,
-    timeAgo: "just now",
-  };
-
-  if (isMobile()) {
-    // Open Mobile Modal with all posts
-    mobileScrollContainer.innerHTML = "";
-
-    // Create cards for all posts
-    posts.forEach((_, idx) => {
-      const card = createMobilePostCard(idx);
-      mobileScrollContainer.appendChild(card);
-    });
-
-    mobileModal.style.display = "flex";
-    document.body.classList.add("modal-open");
-    document.body.style.overflow = "hidden";
-
-    // Scroll to the clicked post
-    setTimeout(() => {
-      const targetCard = mobileScrollContainer.querySelector(
-        `[data-index="${index}"]`
-      );
-      if (targetCard) {
-        targetCard.scrollIntoView({ behavior: "instant", block: "start" });
+  if (story) openStory(story);
+  else if (post) openPost(+post);
+  else if (step) openPost((current + +step + visible.length) % visible.length);
+  else if (tab) {
+    document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", b === t));
+    renderGrid(tab);
+  } else if (t.id === "like") {
+    const name = visible[current].title;
+    liked.has(name) ? liked.delete(name) : liked.add(name);
+    openPost(current);
+  } else if (t.classList.contains("close")) modal.close();
+  else if (t.id === "theme") {
+    const light = document.documentElement.classList.toggle("light");
+    try { localStorage.setItem("theme", light ? "light" : "dark"); } catch {}
+  } else if (t.id === "music") {
+    const audio = $("#audio");
+    audio.paused ? audio.play() : audio.pause();
+  } else if (t.id === "share") {
+    try {
+      if (navigator.share) await navigator.share({ title: document.title, url: location.href });
+      else {
+        await navigator.clipboard.writeText(location.href);
+        t.textContent = "Link copied";
       }
-    }, 0);
-  } else {
-    // Open Desktop Modal
-    dImg.src = img.src;
-    dCaption.textContent = currentPost.caption;
-    dLikes.textContent = `${currentPost.likes} likes`;
-    dTime.textContent = currentPost.timeAgo.toUpperCase();
-    dTimeAgo.textContent = currentPost.timeAgo.toUpperCase();
-    dLiked = false;
-    dSaved = false;
-    dLike.querySelector("i").className = "far fa-heart text-2xl";
-    dSave.querySelector("i").className = "far fa-bookmark text-2xl";
-    desktopModal.style.display = "flex";
-    document.body.style.overflow = "hidden";
+    } catch {}
   }
-}
-
-// Add click event to all posts
-posts.forEach((post, idx) => {
-  post.addEventListener("click", () => {
-    openPost(idx);
-  });
 });
+
+// Close when the dark backdrop is clicked
+modal.addEventListener("click", (e) => e.target === modal && modal.close());
+
+document.addEventListener("keydown", (e) => {
+  if (!modal.open || current < 0) return;
+  const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (step) openPost((current + step + visible.length) % visible.length);
+});
+
+["play", "pause"].forEach((type) =>
+  $("#audio").addEventListener(type, () => {
+    const playing = type === "play";
+    $("#music").setAttribute("aria-pressed", playing);
+    $("#music i").className = `fa-solid fa-${playing ? "pause" : "play"}`;
+  }),
+);
+
+// Contact form (EmailJS)
+document.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const btn = form.querySelector(".btn");
+  const status = form.querySelector("#status");
+  btn.disabled = true;
+  btn.textContent = "Sending…";
+  try {
+    await emailjs.send("service_t0pkj1m", "template_xollod1",
+      { ...Object.fromEntries(new FormData(form)), timestamp: new Date().toLocaleString() },
+      "Kcw2OelEsgCdHlfwN");
+    status.textContent = "Message sent. I'll get back to you soon.";
+    form.reset();
+  } catch {
+    status.textContent = "Message not sent. Please email me directly.";
+  }
+  btn.disabled = false;
+  btn.textContent = "Send message";
+});
+
+try {
+  if (localStorage.getItem("theme") === "light") document.documentElement.classList.add("light");
+} catch {}
+renderGrid();
